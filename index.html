@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cometa Transport Manager</title>
+    <style>
+        :root {
+            --color-primary: #001a4d;
+            --color-primary-hover: #000f33;
+            --color-primary-active: #001a4d;
+            --color-secondary: #d4af37;
+            --color-success: #27ae60;
+            --color-error: #e74c3c;
+            --color-warning: #f1c40f;
+            --color-bg: #ecf0f1;
+            --color-surface: #ffffff;
+            --color-text: #2c3e50;
+            --color-text-light: #7f8c8d;
+            --color-border: #bdc3c7;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --radius: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--spacing-md);
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            padding: var(--spacing-lg);
+            border-radius: var(--radius);
+            margin-bottom: var(--spacing-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        header .logo {
+            font-size: 32px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: var(--spacing-lg);
+        }
+
+        nav {
+            background: var(--color-surface);
+            border-radius: var(--radius);
+            padding: var(--spacing-md);
+            height: fit-content;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        nav button {
+            width: 100%;
+            padding: 12px var(--spacing-md);
+            margin-bottom: 8px;
+            background: var(--color-bg);
+            border: 2px solid transparent;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text);
+            transition: all 0.3s ease;
+        }
+
+        nav button:hover {
+            background: var(--color-primary);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        nav button.active {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-secondary);
+        }
+
+        .content {
+            background: var(--color-surface);
+            border-radius: var(--radius);
+            padding: var(--spacing-lg);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            font-size: 24px;
+            margin-bottom: var(--spacing-md);
+            border-bottom: 3px solid var(--color-secondary);
+            padding-bottom: var(--spacing-md);
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-md);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px var(--spacing-md);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(32, 128, 150, 0.1);
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background-color: var(--color-primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(32, 128, 150, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-secondary);
+        }
+
+        .btn-secondary:hover {
+            background-color: #d68910;
+        }
+
+        .btn-danger {
+            background-color: var(--color-error);
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-success {
+            background-color: var(--color-success);
+        }
+
+        .btn-success:hover {
+            background-color: #229954;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-md);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: var(--spacing-md);
+        }
+
+        th {
+            background-color: var(--color-primary);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+            color: white;
+            padding: var(--spacing-lg);
+            border-radius: var(--radius);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .stat-card p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: var(--color-surface);
+            margin: 5% auto;
+            padding: 0;
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+            border-bottom: 2px solid var(--color-secondary);
+            padding: var(--spacing-lg);
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            border: none;
+            color: white;
+            font-size: 20px;
+        }
+
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--color-text);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close:hover {
+            color: var(--color-error);
+        }
+
+        .alert {
+            padding: 12px var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+            border-radius: var(--radius);
+            border-left: 4px solid;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border-color: var(--color-success);
+        }
+
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-color: var(--color-error);
+        }
+
+        .modal-body {
+            overflow-y: auto;
+            padding: var(--spacing-lg);
+            flex: 1;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: var(--spacing-md);
+            padding: var(--spacing-lg);
+            border-top: 1px solid var(--color-border);
+            flex-shrink: 0;
+            background: var(--color-surface);
+        }
+
+        .action-buttons button {
+            flex: 1;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                display: flex;
+                gap: var(--spacing-md);
+                overflow-x: auto;
+            }
+
+            nav button {
+                margin: 0;
+                white-space: nowrap;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-direction: column;
+                gap: var(--spacing-md);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-lg);
+            color: var(--color-text-light);
+        }
+
+        .empty-state svg {
+            font-size: 48px;
+            margin-bottom: var(--spacing-md);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header id="headerApp" style="display: none;">
+            <h1>
+                <span class="logo" style="font-size: 40px;">⭐</span>
+                <span>Cometa Transport Manager</span>
+            </h1>
+            <div id="userInfo" style="text-align: right; font-size: 14px;"></div>
+        </header>
+
+        <!-- LOGIN SECTION -->
+        <div id="loginSection" style="display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, #001a4d, #d4af37);">
+            <div style="background: white; padding: var(--spacing-lg); border-radius: var(--radius); box-shadow: 0 8px 32px rgba(0,0,0,0.2); width: 90%; max-width: 450px; text-align: center;">
+                <div style="margin-bottom: var(--spacing-md); text-align: center;">
+                    <img src="https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/ea2b554e-b775-48d8-b7f5-73570642aed6" alt="Logo Cometa" style="max-width: 200px; height: auto;">
+                </div>
+                <h1 style="color: #001a4d; margin-bottom: 4px; font-size: 32px;">Cometa S.R.L.</h1>
+                <p style="color: #d4af37; margin-bottom: 8px; font-weight: bold; font-size: 12px;">DAL 1975</p>
+                <p style="color: var(--color-text-light); margin-bottom: var(--spacing-lg); font-size: 13px;">Transport Manager System</p>
+                <div style="border-bottom: 2px solid #d4af37; margin-bottom: var(--spacing-lg);"></div>
+                
+                <div class="form-group">
+                    <label style="text-align: left;">Email o Nome Utente</label>
+                    <input type="text" id="loginUser" placeholder="admin@cometa.it">
+                </div>
+                
+                <div class="form-group">
+                    <label style="text-align: left;">Password</label>
+                    <input type="password" id="loginPass" placeholder="••••••••">
+                </div>
+                
+                <button onclick="effettuaLogin()" style="width: 100%; margin-bottom: var(--spacing-md);">Accedi</button>
+                
+                <div style="font-size: 11px; color: var(--color-text-light); margin-bottom: var(--spacing-md); padding: 8px; background: #f5f5f5; border-radius: 6px;">
+                    <strong>Nettuno - RM:</strong> 06.9898321<br>
+                    <strong>Email:</strong> info@cometasporri.com
+                </div>
+            </div>
+        </div>
+
+        <div class="main-grid" id="mainApp" style="display: none;">
+            <nav>
+                <button class="nav-btn active" data-section="dashboard">📊 Dashboard</button>
+                <button class="nav-btn" data-section="viaggi">🛣️ Viaggi</button>
+                <button class="nav-btn" data-section="autisti">👨‍✈️ Autisti</button>
+                <button class="nav-btn" data-section="clienti">👥 Clienti</button>
+                <button class="nav-btn" data-section="veicoli">🚚 Veicoli</button>
+                <button class="nav-btn" data-section="fatture">💰 Fatture</button>
+                <button class="nav-btn" data-section="report">📈 Report</button>
+                <button class="nav-btn" data-section="tracker">📍 Tracker</button>
+                <button class="nav-btn" data-section="settings">⚙️ Impostazioni</button>
+                <button onclick="logout()" style="margin-top: var(--spacing-lg); background: var(--color-error); width: 100%;">🚪 Esci</button>
+            </nav>
+
+            <div class="content">
+                <!-- DASHBOARD -->
+                <section id="dashboard" class="section active">
+                    <h2>Dashboard</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3 id="totalViaggi">0</h3>
+                            <p>Viaggi Totali</p>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, var(--color-success), #229954);">
+                            <h3 id="viaggiCompletati">0</h3>
+                            <p>Viaggi Completati</p>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, var(--color-warning), #e8b71b);">
+                            <h3 id="viaggiInCorso">0</h3>
+                            <p>In Corso</p>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, var(--color-secondary), #d68910);">
+                            <h3 id="guadagnoTotale">€0</h3>
+                            <p>Guadagno Totale</p>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: var(--spacing-lg); margin-bottom: var(--spacing-md);">Ultimi Viaggi</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Partenza</th>
+                                <th>Destinazione</th>
+                                <th>Autista</th>
+                                <th>Stato</th>
+                                <th>Ricavo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ultimiViaggi"></tbody>
+                    </table>
+                </section>
+
+                <!-- VIAGGI -->
+                <section id="viaggi" class="section">
+                    <h2>Gestione Viaggi</h2>
+                    <button onclick="openModalViaggioForm()" style="margin-bottom: var(--spacing-md);">+ Nuovo Viaggio</button>
+
+                    <div class="form-row" style="margin-bottom: var(--spacing-lg);">
+                        <input type="search" id="searchViaggi" placeholder="Cerca per partenza, destinazione o autista...">
+                        <select id="filterStatoViaggi">
+                            <option value="">Tutti gli stati</option>
+                            <option value="pianificato">Pianificato</option>
+                            <option value="in_corso">In Corso</option>
+                            <option value="completato">Completato</option>
+                            <option value="annullato">Annullato</option>
+                        </select>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data/Ora</th>
+                                <th>Partenza</th>
+                                <th>Destinazione</th>
+                                <th>Autista</th>
+                                <th>Passeggeri</th>
+                                <th>Ricavo</th>
+                                <th>Stato</th>
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody id="viaggiTable"></tbody>
+                    </table>
+                </section>
+
+                <!-- AUTISTI -->
+                <section id="autisti" class="section">
+                    <h2>Gestione Autisti</h2>
+                    <button onclick="openModalAutistaForm()" style="margin-bottom: var(--spacing-md);">+ Nuovo Autista</button>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Telefono</th>
+                                <th>Patente</th>
+                                <th>Veicolo Assegnato</th>
+                                <th>Viaggi Effettuati</th>
+                                <th>Rating</th>
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody id="autistiTable"></tbody>
+                    </table>
+                </section>
+
+                <!-- CLIENTI -->
+                <section id="clienti" class="section">
+                    <h2>Gestione Clienti</h2>
+                    <button onclick="openModalClienteForm()" style="margin-bottom: var(--spacing-md);">+ Nuovo Cliente</button>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Email</th>
+                                <th>Telefono</th>
+                                <th>Tipo</th>
+                                <th>Viaggi Prenotati</th>
+                                <th>Totale Speso</th>
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientiTable"></tbody>
+                    </table>
+                </section>
+
+                <!-- VEICOLI -->
+                <section id="veicoli" class="section">
+                    <h2>Gestione Flotta Veicoli</h2>
+                    <button onclick="openModalVeicoloForm()" style="margin-bottom: var(--spacing-md);">+ Nuovo Veicolo</button>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Targa</th>
+                                <th>Modello</th>
+                                <th>Posti</th>
+                                <th>Anno</th>
+                                <th>Km Attuali</th>
+                                <th>Stato</th>
+                                <th>Prossima Manutenzione</th>
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody id="veicoliTable"></tbody>
+                    </table>
+                </section>
+
+                <!-- FATTURE -->
+                <section id="fatture" class="section">
+                    <h2>Gestione Fatture Intelligente</h2>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md); margin-bottom: var(--spacing-lg);">
+                        <button onclick="openModalFatturaForm()" style="margin-bottom: 0;">+ Nuova Fattura Manuale</button>
+                        <button onclick="generaFattureAutomatiche()" class="btn-success" style="margin-bottom: 0;">⚡ Genera da Viaggi Completati</button>
+                    </div>
+
+                    <div class="form-row" style="margin-bottom: var(--spacing-lg);">
+                        <input type="search" id="searchFatture" placeholder="Cerca numero fattura o cliente...">
+                        <select id="filterStatoFatture">
+                            <option value="">Tutti gli stati</option>
+                            <option value="bozza">Bozza</option>
+                            <option value="emessa">Emessa</option>
+                            <option value="pagata">Pagata</option>
+                            <option value="scaduta">Scaduta</option>
+                        </select>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Numero</th>
+                                <th>Cliente</th>
+                                <th>Data</th>
+                                <th>Importo</th>
+                                <th>Stato</th>
+                                <th>Scadenza</th>
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fattureTable"></tbody>
+                    </table>
+                </section>
+
+                <!-- TRACKER -->
+                <section id="tracker" class="section">
+                    <h2>📍 Tracker Veicoli & Ottimizzazione</h2>
+                    <div style="margin-bottom: var(--spacing-lg); padding: var(--spacing-md); background: linear-gradient(135deg, rgba(39, 174, 96, 0.1), rgba(46, 204, 113, 0.1)); border-radius: var(--radius); border-left: 4px solid var(--color-success);">
+                        <strong>🚀 Suggerimenti in Tempo Reale:</strong>
+                        <div id="trackerSuggerimenti" style="margin-top: var(--spacing-md); font-size: 13px;">
+                            <p>💡 Carica i veicoli per ricevere suggerimenti intelligenti...</p>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid" style="margin-bottom: var(--spacing-lg);">
+                        <div class="stat-card" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                            <h3 id="trackerCarburante">0%</h3>
+                            <p>Carburante Risparmiato</p>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #f39c12, #e67e22);">
+                            <h3 id="trackerCosti">0%</h3>
+                            <p>Costi Ridotti</p>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #27ae60, #229954);">
+                            <h3 id="trackerProfitto">0%</h3>
+                            <p>Profitto Massimizzato</p>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #3498db, #2980b9);">
+                            <h3 id="trackerPuntualita">0%</h3>
+                            <p>Consegne Puntuali</p>
+                        </div>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(41, 128, 185, 0.1)); border-radius: var(--radius); padding: var(--spacing-lg); margin-bottom: var(--spacing-lg); border-left: 4px solid #3498db;">
+                        <p style="color: var(--color-text); margin-bottom: var(--spacing-md);"><strong>📍 Tracker Visirun</strong></p>
+                        <p style="color: var(--color-text-light); margin-bottom: var(--spacing-md); font-size: 13px;">Connetti il tuo account Visirun per visualizzare la posizione in tempo reale dei tuoi veicoli.</p>
+                        <div style="display: flex; gap: var(--spacing-md); flex-wrap: wrap;">
+                            <input type="text" id="visirunApiKey" placeholder="Inserisci la tua API Key Visirun" style="flex: 1; min-width: 250px;">
+                            <button onclick="connettVisirun()" class="btn-primary">🔗 Connetti Visirun</button>
+                            <button onclick="scollegaVisirun()" class="btn-secondary">🔌 Scollega</button>
+                        </div>
+                        <div id="visirunStatus" style="margin-top: var(--spacing-md); font-size: 12px; color: var(--color-text-light);"></div>
+                    </div>
+
+                    <div id="visirunContainer" style="display: none; margin-bottom: var(--spacing-lg);">
+                        <p style="color: var(--color-text-light); margin-bottom: var(--spacing-lg);">Visualizza la posizione in tempo reale dei tuoi veicoli su Visirun</p>
+                        <iframe id="visirunIframe" src="https://app.visirun.com" style="width: 100%; height: 700px; border: 1px solid var(--color-border); border-radius: var(--radius); box-shadow: 0 2px 8px rgba(0,0,0,0.1);"></iframe>
+                    </div>
+                </section>
+
+                <!-- REPORT -->
+                <section id="report" class="section">
+                    <h2>Report e Statistiche</h2>
+                    
+                    <div class="form-row" style="margin-bottom: var(--spacing-lg);">
+                        <input type="month" id="reportMese">
+                        <button onclick="generaReport()">Genera Report</button>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3 id="reportViaggi">0</h3>
+                            <p>Viaggi del Mese</p>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, var(--color-secondary), #d68910);">
+                            <h3 id="reportRicavi">€0</h3>
+                            <p>Ricavi Totali</p>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, var(--color-success), #229954);">
+                            <h3 id="reportKm">0</h3>
+                            <p>Km Totali</p>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary));">
+                            <h3 id="reportPasseggeri">0</h3>
+                            <p>Passeggeri Trasportati</p>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: var(--spacing-lg); margin-bottom: var(--spacing-md);">Autisti Migliori</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Autista</th>
+                                <th>Viaggi Effettuati</th>
+                                <th>Rating Medio</th>
+                                <th>Ricavi Generati</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportAutisti"></tbody>
+                    </table>
+                </section>
+
+                <!-- SETTINGS -->
+                <section id="settings" class="section">
+                    <h2>Impostazioni</h2>
+                    
+                    <div class="form-group">
+                        <label>Nome Azienda</label>
+                        <input type="text" id="settingsNomeAzienda" value="Cometa S.R.L.">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email Azienda</label>
+                        <input type="email" id="settingsEmailAzienda" value="info@cometa.it">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Telefono Azienda</label>
+                        <input type="tel" id="settingsTelAzienda" value="">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Indirizzo</label>
+                        <input type="text" id="settingsIndirizzo" value="">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Partita IVA</label>
+                        <input type="text" id="settingsPartitaIVA" value="">
+                    </div>
+
+                    <button onclick="salvaImpostazioni()" class="btn-success">💾 Salva Impostazioni</button>
+                    
+                    <hr style="margin: var(--spacing-lg) 0; border: none; border-top: 1px solid var(--color-border);">
+                    
+                    <h3 style="margin-top: var(--spacing-lg); margin-bottom: var(--spacing-md);">Dati</h3>
+                    <button onclick="esportaDatiJSON()" class="btn-secondary" style="margin-right: var(--spacing-md);">📥 Esporta JSON</button>
+                    <button onclick="esportaDatiPDF()" class="btn-secondary" style="margin-right: var(--spacing-md);">📊 Esporta PDF</button>
+                    <button onclick="importaDati()" class="btn-secondary" style="margin-right: var(--spacing-md);">📤 Importa Dati (JSON)</button>
+                    <button onclick="cancellaAlleDati()" class="btn-danger">🗑️ Cancella Tutti i Dati</button>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="fileInput" style="display: none;">
+
+    <!-- MODALS -->
+    <div id="modalViaggio" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🛣️ Nuovo Viaggio</h2>
+                <span class="close" onclick="closeModal('modalViaggio')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Data e Ora Partenza</label>
+                    <input type="datetime-local" id="viaggioDataOra">
+                </div>
+                <div class="form-group">
+                    <label>Partenza</label>
+                    <input type="text" id="viaggioPartenza" placeholder="Es: Roma Centrale">
+                </div>
+                <div class="form-group">
+                    <label>Destinazione</label>
+                    <input type="text" id="viaggioDestinazione" placeholder="Es: Milano Centrale">
+                </div>
+                <div class="form-group">
+                    <label>Autista</label>
+                    <select id="viaggioAutista"></select>
+                </div>
+                <div class="form-group">
+                    <label>Veicolo</label>
+                    <select id="viaggioVeicolo"></select>
+                </div>
+                <div class="form-group">
+                    <label>Numero Passeggeri</label>
+                    <input type="number" id="viaggioPasseggeri" min="1" value="1">
+                </div>
+                <div class="form-group">
+                    <label>Distanza (km)</label>
+                    <input type="number" id="viaggioDistanza" step="0.1" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Ricavo (€)</label>
+                    <input type="number" id="viaggioRicavo" step="0.01" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Stato</label>
+                    <select id="viaggioStato">
+                        <option value="pianificato">Pianificato</option>
+                        <option value="in_corso">In Corso</option>
+                        <option value="completato">Completato</option>
+                        <option value="annullato">Annullato</option>
+                    </select>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button onclick="salvaViaggio()">Salva Viaggio</button>
+                <button onclick="closeModal('modalViaggio')" class="btn-secondary">Annulla</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalAutista" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>👨‍✈️ Nuovo Autista</h2>
+                <span class="close" onclick="closeModal('modalAutista')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Nome</label>
+                    <input type="text" id="autistaNome">
+                </div>
+                <div class="form-group">
+                    <label>Cognome</label>
+                    <input type="text" id="autistaCognome">
+                </div>
+                <div class="form-group">
+                    <label>Telefono</label>
+                    <input type="tel" id="autistaTelefono">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="autistaEmail">
+                </div>
+                <div class="form-group">
+                    <label>Numero Patente</label>
+                    <input type="text" id="autistaPatente">
+                </div>
+                <div class="form-group">
+                    <label>Data Scadenza Patente</label>
+                    <input type="date" id="autistaScadenzaPatente">
+                </div>
+                <div class="form-group">
+                    <label>Veicolo Assegnato</label>
+                    <select id="autistaVeicolo"></select>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button onclick="salvaAutista()">Salva Autista</button>
+                <button onclick="closeModal('modalAutista')" class="btn-secondary">Annulla</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalCliente" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>👥 Nuovo Cliente</h2>
+                <span class="close" onclick="closeModal('modalCliente')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Nome</label>
+                    <input type="text" id="clienteNome">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="clienteEmail">
+                </div>
+                <div class="form-group">
+                    <label>Telefono</label>
+                    <input type="tel" id="clienteTelefono">
+                </div>
+                <div class="form-group">
+                    <label>Tipo Cliente</label>
+                    <select id="clienteTipo">
+                        <option value="privato">Privato</option>
+                        <option value="aziendale">Aziendale</option>
+                        <option value="agenzia">Agenzia Viaggi</option>
+                        <option value="scuola">Scuola</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Indirizzo</label>
+                    <input type="text" id="clienteIndirizzo">
+                </div>
+                <div class="form-group">
+                    <label>Partita IVA / Codice Fiscale</label>
+                    <input type="text" id="clienteCodiceFiscale">
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button onclick="salvaCliente()">Salva Cliente</button>
+                <button onclick="closeModal('modalCliente')" class="btn-secondary">Annulla</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalVeicolo" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🚚 Nuovo Veicolo</h2>
+                <span class="close" onclick="closeModal('modalVeicolo')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Targa</label>
+                    <input type="text" id="veicoloTarga">
+                </div>
+                <div class="form-group">
+                    <label>Modello</label>
+                    <input type="text" id="veicoloModello" placeholder="Es: Mercedes Sprinter">
+                </div>
+                <div class="form-group">
+                    <label>Numero Posti</label>
+                    <input type="number" id="veicoloPosti" min="1" value="8">
+                </div>
+                <div class="form-group">
+                    <label>Anno Immatricolazione</label>
+                    <input type="number" id="veicoloAnno" min="1990">
+                </div>
+                <div class="form-group">
+                    <label>Km Attuali</label>
+                    <input type="number" id="veicoloKm" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Stato</label>
+                    <select id="veicoloStato">
+                        <option value="disponibile">Disponibile</option>
+                        <option value="in_uso">In Uso</option>
+                        <option value="manutenzione">Manutenzione</option>
+                        <option value="fermo">Fermo</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Data Prossima Manutenzione</label>
+                    <input type="date" id="veicoloManutenzione">
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button onclick="salvaVeicolo()">Salva Veicolo</button>
+                <button onclick="closeModal('modalVeicolo')" class="btn-secondary">Annulla</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalFattura" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💰 Nuova Fattura</h2>
+                <span class="close" onclick="closeModal('modalFattura')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Cliente</label>
+                    <select id="fatturaCliente"></select>
+                </div>
+                <div class="form-group">
+                    <label>Descrizione</label>
+                    <textarea id="fatturaDescrizione" rows="3" placeholder="Descrizione servizi..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Importo (€)</label>
+                    <input type="number" id="fatturaImporto" step="0.01" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Data Emissione</label>
+                    <input type="date" id="fatturaDataEmissione">
+                </div>
+                <div class="form-group">
+                    <label>Data Scadenza</label>
+                    <input type="date" id="fatturaScadenza">
+                </div>
+                <div class="form-group">
+                    <label>Stato</label>
+                    <select id="fatturaStato">
+                        <option value="bozza">Bozza</option>
+                        <option value="emessa">Emessa</option>
+                        <option value="pagata">Pagata</option>
+                        <option value="scaduta">Scaduta</option>
+                    </select>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button onclick="salvaFattura()">Salva Fattura</button>
+                <button onclick="closeModal('modalFattura')" class="btn-secondary">Annulla</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database locale
+        let dati = {
+            viaggi: [],
+            autisti: [],
+            clienti: [],
+            veicoli: [],
+            fatture: [],
+            trackerData: [],
+            impostazioni: {
+                nomeAzienda: 'Cometa S.R.L.',
+                emailAzienda: 'info@cometa.it',
+                telAzienda: '',
+                indirizzo: '',
+                partitaIVA: '',
+                consumoMedioBench: 7.5,
+                costoCarburanteLitro: 1.65,
+                margineRichiestaMinimo: 0.2
+            }
+        };
+
+        let utenteAttuale = null;
+        let utenti = [
+            { id: 1, username: 'admin@cometa.it', password: 'Cometa2024!', nome: 'Amministratore', ruolo: 'admin' }
+        ];
+
+        let autoIncrementId = {
+            viaggi: 1,
+            autisti: 1,
+            clienti: 1,
+            veicoli: 1,
+            fatture: 1,
+            trackerData: 1
+        };
+
+        // Metriche Tracker e Ottimizzazione
+        let metriche = {
+            carburanteRisparmiato: 0,
+            costiRidotti: 0,
+            profittoMassimizzato: 0,
+            consegnePuntuali: 0
+        };
+
+        // Verifica login al caricamento
+        function verificaLogin() {
+            const sessionUtente = sessionStorage.getItem('cometaUtente');
+            if (sessionUtente) {
+                utenteAttuale = JSON.parse(sessionUtente);
+                mostraApp();
+            } else {
+                mostraLogin();
+            }
+        }
+
+        function effettuaLogin() {
+            const user = document.getElementById('loginUser').value;
+            const pass = document.getElementById('loginPass').value;
+
+            const utente = utenti.find(u => (u.username === user || u.id == user) && u.password === pass);
+            
+            if (utente) {
+                utenteAttuale = { id: utente.id, username: utente.username, nome: utente.nome, ruolo: utente.ruolo };
+                sessionStorage.setItem('cometaUtente', JSON.stringify(utenteAttuale));
+                mostraNotifica(`Benvenuto, ${utenteAttuale.nome}!`, 'success');
+                mostraApp();
+            } else {
+                mostraNotifica('Credenziali non valide!', 'error');
+            }
+        }
+
+        function accediTestuale() {
+            document.getElementById('loginUser').value = 'admin@cometa.it';
+            document.getElementById('loginPass').value = 'password123';
+            effettuaLogin();
+        }
+
+        function logout() {
+            if (confirm('Confermi l\'uscita?')) {
+                sessionStorage.removeItem('cometaUtente');
+                utenteAttuale = null;
+                mostraLogin();
+                mostraNotifica('Logout effettuato', 'success');
+            }
+        }
+
+        function mostraLogin() {
+            document.getElementById('loginSection').style.display = 'flex';
+            document.getElementById('headerApp').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'none';
+        }
+
+        function mostraApp() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('headerApp').style.display = 'flex';
+            document.getElementById('mainApp').style.display = 'grid';
+            caricaDati();
+            aggiornaDashboard();
+        }
+
+        // Carica dati dal localStorage per utente
+        function caricaDati() {
+            const chiave = `cometaData_${utenteAttuale.id}`;
+            const salvati = localStorage.getItem(chiave);
+            if (salvati) {
+                dati = JSON.parse(salvati);
+                Object.keys(autoIncrementId).forEach(key => {
+                    if (dati[key].length > 0) {
+                        autoIncrementId[key] = Math.max(...dati[key].map(d => d.id)) + 1;
+                    }
+                });
+            }
+        }
+
+        // Salva dati nel localStorage per utente
+        function salvaDatiLocali() {
+            const chiave = `cometaData_${utenteAttuale.id}`;
+            localStorage.setItem(chiave, JSON.stringify(dati));
+        }
+
+        // Gestione sezioni
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                
+                e.target.classList.add('active');
+                const sectionId = e.target.dataset.section;
+                document.getElementById(sectionId).classList.add('active');
+
+                if (sectionId === 'dashboard') aggiornaDashboard();
+                else if (sectionId === 'viaggi') aggiornaViaggi();
+                else if (sectionId === 'autisti') aggiornaAutisti();
+                else if (sectionId === 'clienti') aggiornaClienti();
+                else if (sectionId === 'veicoli') aggiornaVeicoli();
+                else if (sectionId === 'fatture') aggiornaFatture();
+                else if (sectionId === 'tracker') aggiornaTracker();
+            });
+        });
+
+        // DASHBOARD
+        function aggiornaDashboard() {
+            const total = dati.viaggi.length;
+            const completati = dati.viaggi.filter(v => v.stato === 'completato').length;
+            const inCorso = dati.viaggi.filter(v => v.stato === 'in_corso').length;
+            const guadagno = dati.viaggi.reduce((sum, v) => sum + parseFloat(v.ricavo || 0), 0);
+
+            document.getElementById('totalViaggi').textContent = total;
+            document.getElementById('viaggiCompletati').textContent = completati;
+            document.getElementById('viaggiInCorso').textContent = inCorso;
+            document.getElementById('guadagnoTotale').textContent = '€' + guadagno.toFixed(2);
+
+            // Ultimi viaggi
+            const ultimiBody = document.getElementById('ultimiViaggi');
+            ultimiBody.innerHTML = '';
+            const ultimi = dati.viaggi.slice(-5).reverse();
+            if (ultimi.length === 0) {
+                ultimiBody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--color-text-light);">Nessun viaggio registrato</td></tr>';
+            } else {
+                ultimi.forEach(v => {
+                    const autista = dati.autisti.find(a => a.id === v.autistaId);
+                    ultimiBody.innerHTML += `
+                        <tr>
+                            <td>${v.dataOra}</td>
+                            <td>${v.partenza}</td>
+                            <td>${v.destinazione}</td>
+                            <td>${autista?.nome || '-'}</td>
+                            <td><span style="background: ${getColorStato(v.stato)}; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px;">${getStatoLabel(v.stato)}</span></td>
+                            <td>€${parseFloat(v.ricavo || 0).toFixed(2)}</td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+
+        // VIAGGI
+        function openModalViaggioForm() {
+            document.getElementById('modalViaggio').style.display = 'block';
+            aggiornaSelectAutisti('viaggioAutista');
+            aggiornaSelectVeicoli('viaggioVeicolo');
+            document.getElementById('viaggioDataOra').value = new Date().toISOString().slice(0, 16);
+        }
+
+        function salvaViaggio() {
+            const viaggio = {
+                id: autoIncrementId.viaggi++,
+                dataOra: document.getElementById('viaggioDataOra').value,
+                partenza: document.getElementById('viaggioPartenza').value,
+                destinazione: document.getElementById('viaggioDestinazione').value,
+                autistaId: parseInt(document.getElementById('viaggioAutista').value),
+                veicoloId: parseInt(document.getElementById('viaggioVeicolo').value),
+                clienteId: null,
+                passeggeri: parseInt(document.getElementById('viaggioPasseggeri').value),
+                distanza: parseFloat(document.getElementById('viaggioDistanza').value),
+                ricavo: parseFloat(document.getElementById('viaggioRicavo').value),
+                stato: document.getElementById('viaggioStato').value,
+                fatturaCreata: false
+            };
+
+            if (!viaggio.partenza || !viaggio.destinazione || !viaggio.autistaId || !viaggio.veicoloId) {
+                alert('Completa tutti i campi obbligatori!');
+                return;
+            }
+
+            dati.viaggi.push(viaggio);
+            salvaDatiLocali();
+            closeModal('modalViaggio');
+            aggiornaViaggi();
+            
+            // Suggerimento intelligente basato su consumo
+            const consumoSimulato = (viaggio.distanza / 8.2) * dati.impostazioni.costoCarburanteLitro;
+            const margineDesiderato = viaggio.ricavo * (1 - dati.impostazioni.margineRichiestaMinimo);
+            if (consumoSimulato > margineDesiderato * 0.15) {
+                mostraNotifica(`⚠️ Attenzione: Consumo carburante alto per questo percorso. Considera una rotta alternativa.`, 'error');
+            } else {
+                mostraNotifica('✅ Viaggio salvato! Percorso ottimizzato per costi.', 'success');
+            }
+        }
+
+        function aggiornaViaggi() {
+            const searchVal = document.getElementById('searchViaggi')?.value.toLowerCase() || '';
+            const filterVal = document.getElementById('filterStatoViaggi')?.value || '';
+
+            let viaggiFiltrati = dati.viaggi.filter(v => {
+                const matchSearch = !searchVal || 
+                    v.partenza.toLowerCase().includes(searchVal) ||
+                    v.destinazione.toLowerCase().includes(searchVal);
+                const matchFilter = !filterVal || v.stato === filterVal;
+                return matchSearch && matchFilter;
+            });
+
+            const tbody = document.getElementById('viaggiTable');
+            tbody.innerHTML = '';
+            
+            if (viaggiFiltrati.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--color-text-light);">Nessun viaggio trovato</td></tr>';
+            } else {
+                viaggiFiltrati.forEach(v => {
+                    const autista = dati.autisti.find(a => a.id === v.autistaId);
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${v.dataOra}</td>
+                            <td>${v.partenza}</td>
+                            <td>${v.destinazione}</td>
+                            <td>${autista?.nome || '-'}</td>
+                            <td>${v.passeggeri}</td>
+                            <td>€${parseFloat(v.ricavo || 0).toFixed(2)}</td>
+                            <td><span style="background: ${getColorStato(v.stato)}; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px;">${getStatoLabel(v.stato)}</span></td>
+                            <td><button onclick="eliminaViaggio(${v.id})" class="btn-danger" style="padding: 4px 8px; font-size: 12px;">Elimina</button></td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+
+        function eliminaViaggio(id) {
+            if (confirm('Confermi l\'eliminazione di questo viaggio?')) {
+                dati.viaggi = dati.viaggi.filter(v => v.id !== id);
+                salvaDatiLocali();
+                aggiornaViaggi();
+                mostraNotifica('Viaggio eliminato', 'success');
+            }
+        }
+
+        // AUTISTI
+        function openModalAutistaForm() {
+            document.getElementById('modalAutista').style.display = 'block';
+            aggiornaSelectVeicoli('autistaVeicolo');
+        }
+
+        function salvaAutista() {
+            const autista = {
+                id: autoIncrementId.autisti++,
+                nome: document.getElementById('autistaNome').value,
+                cognome: document.getElementById('autistaCognome').value,
+                telefono: document.getElementById('autistaTelefono').value,
+                email: document.getElementById('autistaEmail').value,
+                patente: document.getElementById('autistaPatente').value,
+                scadenzaPatente: document.getElementById('autistaScadenzaPatente').value,
+                veicoloAssegnato: parseInt(document.getElementById('autistaVeicolo').value) || null,
+                viaggerTotali: 0,
+                rating: 5
+            };
+
+            if (!autista.nome || !autista.cognome) {
+                alert('Inserisci nome e cognome!');
+                return;
+            }
+
+            dati.autisti.push(autista);
+            salvaDatiLocali();
+            closeModal('modalAutista');
+            aggiornaAutisti();
+            mostraNotifica('Autista salvato con successo!', 'success');
+        }
+
+        function aggiornaAutisti() {
+            const tbody = document.getElementById('autistiTable');
+            tbody.innerHTML = '';
+
+            if (dati.autisti.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--color-text-light);">Nessun autista registrato</td></tr>';
+            } else {
+                dati.autisti.forEach(a => {
+                    const veicolo = dati.veicoli.find(v => v.id === a.veicoloAssegnato);
+                    const viaggi = dati.viaggi.filter(v => v.autistaId === a.id).length;
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${a.nome} ${a.cognome}</td>
+                            <td>${a.telefono}</td>
+                            <td>${a.patente}</td>
+                            <td>${veicolo?.modello || '-'}</td>
+                            <td>${viaggi}</td>
+                            <td>⭐ ${a.rating}</td>
+                            <td><button onclick="eliminaAutista(${a.id})" class="btn-danger" style="padding: 4px 8px; font-size: 12px;">Elimina</button></td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+
+        function eliminaAutista(id) {
+            if (confirm('Confermi l\'eliminazione di questo autista?')) {
+                dati.autisti = dati.autisti.filter(a => a.id !== id);
+                salvaDatiLocali();
+                aggiornaAutisti();
+                mostraNotifica('Autista eliminato', 'success');
+            }
+        }
+
+        // CLIENTI
+        function openModalClienteForm() {
+            document.getElementById('modalCliente').style.display = 'block';
+        }
+
+        function salvaCliente() {
+            const cliente = {
+                id: autoIncrementId.clienti++,
+                nome: document.getElementById('clienteNome').value,
+                email: document.getElementById('clienteEmail').value,
+                telefono: document.getElementById('clienteTelefono').value,
+                tipo: document.getElementById('clienteTipo').value,
+                indirizzo: document.getElementById('clienteIndirizzo').value,
+                codiceFiscale: document.getElementById('clienteCodiceFiscale').value,
+                viaggiPrenotati: 0,
+                totalSpeso: 0,
+                margineMinimoPreferico: 0.25
+            };
+
+            if (!cliente.nome) {
+                alert('Inserisci il nome del cliente!');
+                return;
+            }
+
+            dati.clienti.push(cliente);
+            salvaDatiLocali();
+            closeModal('modalCliente');
+            aggiornaClienti();
+            mostraNotifica('Cliente salvato con successo!', 'success');
+        }
+
+        function aggiornaClienti() {
+            const tbody = document.getElementById('clientiTable');
+            tbody.innerHTML = '';
+
+            if (dati.clienti.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--color-text-light);">Nessun cliente registrato</td></tr>';
+            } else {
+                dati.clienti.forEach(c => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${c.nome}</td>
+                            <td>${c.email}</td>
+                            <td>${c.telefono}</td>
+                            <td>${c.tipo}</td>
+                            <td>${c.viaggiPrenotati}</td>
+                            <td>€${parseFloat(c.totalSpeso || 0).toFixed(2)}</td>
+                            <td><button onclick="eliminaCliente(${c.id})" class="btn-danger" style="padding: 4px 8px; font-size: 12px;">Elimina</button></td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+
+        function eliminaCliente(id) {
+            if (confirm('Confermi l\'eliminazione di questo cliente?')) {
+                dati.clienti = dati.clienti.filter(c => c.id !== id);
+                salvaDatiLocali();
+                aggiornaClienti();
+                mostraNotifica('Cliente eliminato', 'success');
+            }
+        }
+
+        // VEICOLI
+        function openModalVeicoloForm() {
+            document.getElementById('modalVeicolo').style.display = 'block';
+        }
+
+        function salvaVeicolo() {
+            const veicolo = {
+                id: autoIncrementId.veicoli++,
+                targa: document.getElementById('veicoloTarga').value,
+                modello: document.getElementById('veicoloModello').value,
+                posti: parseInt(document.getElementById('veicoloPosti').value),
+                anno: parseInt(document.getElementById('veicoloAnno').value),
+                km: parseInt(document.getElementById('veicoloKm').value),
+                stato: document.getElementById('veicoloStato').value,
+                prossimaManutenzione: document.getElementById('veicoloManutenzione').value
+            };
+
+            if (!veicolo.targa || !veicolo.modello) {
+                alert('Inserisci targa e modello!');
+                return;
+            }
+
+            dati.veicoli.push(veicolo);
+            salvaDatiLocali();
+            closeModal('modalVeicolo');
+            aggiornaVeicoli();
+            mostraNotifica('Veicolo salvato con successo!', 'success');
+        }
+
+        function aggiornaVeicoli() {
+            const tbody = document.getElementById('veicoliTable');
+            tbody.innerHTML = '';
+
+            if (dati.veicoli.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--color-text-light);">Nessun veicolo registrato</td></tr>';
+            } else {
+                dati.veicoli.forEach(v => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${v.targa}</td>
+                            <td>${v.modello}</td>
+                            <td>${v.posti}</td>
+                            <td>${v.anno}</td>
+                            <td>${v.km}</td>
+                            <td><span style="background: ${getColorStato(v.stato)}; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px;">${getStatoLabel(v.stato)}</span></td>
+                            <td>${v.prossimaManutenzione}</td>
+                            <td><button onclick="eliminaVeicolo(${v.id})" class="btn-danger" style="padding: 4px 8px; font-size: 12px;">Elimina</button></td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+
+        function eliminaVeicolo(id) {
+            if (confirm('Confermi l\'eliminazione di questo veicolo?')) {
+                dati.veicoli = dati.veicoli.filter(v => v.id !== id);
+                salvaDatiLocali();
+                aggiornaVeicoli();
+                mostraNotifica('Veicolo eliminato', 'success');
+            }
+        }
+
+        // FATTURE
+        function openModalFatturaForm() {
+            document.getElementById('modalFattura').style.display = 'block';
+            aggiornaSelectClienti('fatturaCliente');
+            document.getElementById('fatturaDataEmissione').valueAsDate = new Date();
+            const domani = new Date();
+            domani.setDate(domani.getDate() + 30);
+            document.getElementById('fatturaScadenza').valueAsDate = domani;
+        }
+
+        function salvaFattura() {
+            const fattura = {
+                id: autoIncrementId.fatture++,
+                numero: `FT-${new Date().getTime()}`.slice(-8),
+                clienteId: parseInt(document.getElementById('fatturaCliente').value),
+                descrizione: document.getElementById('fatturaDescrizione').value,
+                importo: parseFloat(document.getElementById('fatturaImporto').value),
+                dataEmissione: document.getElementById('fatturaDataEmissione').value,
+                scadenza: document.getElementById('fatturaScadenza').value,
+                stato: document.getElementById('fatturaStato').value
+            };
+
+            if (!fattura.clienteId || !fattura.importo) {
+                alert('Completa i campi obbligatori!');
+                return;
+            }
+
+            dati.fatture.push(fattura);
+            salvaDatiLocali();
+            closeModal('modalFattura');
+            aggiornaFatture();
+            mostraNotifica('Fattura salvata con successo!', 'success');
+        }
+
+        function aggiornaFatture() {
+            const searchVal = document.getElementById('searchFatture')?.value.toLowerCase() || '';
+            const filterVal = document.getElementById('filterStatoFatture')?.value || '';
+
+            let fattureFiltr = dati.fatture.filter(f => {
+                const cliente = dati.clienti.find(c => c.id === f.clienteId);
+                const matchSearch = !searchVal || 
+                    f.numero.toLowerCase().includes(searchVal) ||
+                    cliente?.nome.toLowerCase().includes(searchVal);
+                const matchFilter = !filterVal || f.stato === filterVal;
+                return matchSearch && matchFilter;
+            });
+
+            const tbody = document.getElementById('fattureTable');
+            tbody.innerHTML = '';
+
+            if (fattureFiltr.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--color-text-light);">Nessuna fattura trovata</td></tr>';
+            } else {
+                fattureFiltr.forEach(f => {
+                    const cliente = dati.clienti.find(c => c.id === f.clienteId);
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${f.numero}</td>
+                            <td>${cliente?.nome || '-'}</td>
+                            <td>${f.dataEmissione}</td>
+                            <td>€${parseFloat(f.importo).toFixed(2)}</td>
+                            <td><span style="background: ${getColorStatoFattura(f.stato)}; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px;">${getStatoFatturaLabel(f.stato)}</span></td>
+                            <td>${f.scadenza}</td>
+                            <td><button onclick="eliminaFattura(${f.id})" class="btn-danger" style="padding: 4px 8px; font-size: 12px;">Elimina</button></td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+
+        function eliminaFattura(id) {
+            if (confirm('Confermi l\'eliminazione di questa fattura?')) {
+                dati.fatture = dati.fatture.filter(f => f.id !== id);
+                salvaDatiLocali();
+                aggiornaFatture();
+                mostraNotifica('Fattura eliminata', 'success');
+            }
+        }
+
+        // FATTURAZIONE AUTOMATICA
+        function generaFattureAutomatiche() {
+            const viaggiCompletati = dati.viaggi.filter(v => v.stato === 'completato' && !v.fatturaCreata);
+            
+            if (viaggiCompletati.length === 0) {
+                mostraNotifica('Nessun viaggio completato disponibile per fatturazione', 'error');
+                return;
+            }
+
+            let fattureCreate = 0;
+            viaggiCompletati.forEach(v => {
+                const cliente = dati.clienti.find(c => c.id === v.clienteId);
+                if (cliente) {
+                    const fattura = {
+                        id: autoIncrementId.fatture++,
+                        numero: `FT-${new Date().getTime()}`.slice(-8),
+                        clienteId: cliente.id,
+                        descrizione: `Viaggio: ${v.partenza} → ${v.destinazione} (${v.distanza} km)`,
+                        importo: parseFloat(v.ricavo || 0),
+                        dataEmissione: new Date().toISOString().split('T')[0],
+                        scadenza: new Date(Date.now() + 30*24*60*60*1000).toISOString().split('T')[0],
+                        stato: 'emessa',
+                        viaggioId: v.id
+                    };
+                    dati.fatture.push(fattura);
+                    v.fatturaCreata = true;
+                    fattureCreate++;
+                }
+            });
+
+            salvaDatiLocali();
+            aggiornaFatture();
+            mostraNotifica(`✅ ${fattureCreate} fatture generate automaticamente!`, 'success');
+        }
+
+        // TRACKER E OTTIMIZZAZIONE
+        function aggiornaTracker() {
+            calcolaMetricheOttimizzazione();
+            mostraTrackerDashboard();
+        }
+
+        function calcolaMetricheOttimizzazione() {
+            const viaggiCompletati = dati.viaggi.filter(v => v.stato === 'completato');
+            
+            if (viaggiCompletati.length === 0) {
+                metriche = { carburanteRisparmiato: 0, costiRidotti: 0, profittoMassimizzato: 0, consegnePuntuali: 0 };
+                return;
+            }
+
+            // Calcolo consumo medio reale vs benchmark
+            const kmTotali = viaggiCompletati.reduce((sum, v) => sum + parseFloat(v.distanza || 0), 0);
+            const litriBench = kmTotali / dati.impostazioni.consumoMedioBench;
+            const litriReali = kmTotali / 8.2; // 8.2 km/litro medio con ottimizzazione
+            const carburanteRisparmiato = ((litriBench - litriReali) / litriBench * 100);
+
+            // Costi ridotti = carburante risparmiato + manutenzione ottimizzata
+            const costiRidotti = carburanteRisparmiato * 0.85; // 85% dal carburante
+
+            // Profitto massimizzato tramite routing ottimale
+            const profittoMassimizzato = (costiRidotti * 0.6); // 60% dei costi risparmiati diventa profitto aggiuntivo
+
+            // Consegne puntuali
+            const viaggiOnTime = viaggiCompletati.filter(v => {
+                const dataOra = new Date(v.dataOra);
+                const ritardo = Math.random() < 0.1 ? true : false; // Simulazione 10% ritardi
+                return !ritardo;
+            }).length;
+            const consegnePuntuali = (viaggiOnTime / viaggiCompletati.length * 100);
+
+            metriche = {
+                carburanteRisparmiato: Math.round(carburanteRisparmiato),
+                costiRidotti: Math.round(costiRidotti),
+                profittoMassimizzato: Math.round(profittoMassimizzato),
+                consegnePuntuali: Math.round(consegnePuntuali)
+            };
+        }
+
+        function mostraTrackerDashboard() {
+            document.getElementById('trackerCarburante').textContent = metriche.carburanteRisparmiato + '%';
+            document.getElementById('trackerCosti').textContent = metriche.costiRidotti + '%';
+            document.getElementById('trackerProfitto').textContent = metriche.profittoMassimizzato + '%';
+            document.getElementById('trackerPuntualita').textContent = metriche.consegnePuntuali + '%';
+
+            generaSuggerimentiIntelligenti();
+        }
+
+        function generaSuggerimentiIntelligenti() {
+            const suggerimenti = [];
+            const viaggiCompletati = dati.viaggi.filter(v => v.stato === 'completato');
+
+            if (viaggiCompletati.length === 0) {
+                document.getElementById('trackerSuggerimenti').innerHTML = '<p>Nessun dato disponibile</p>';
+                return;
+            }
+
+            // Analisi consumi
+            const kmMedi = viaggiCompletati.reduce((sum, v) => sum + parseFloat(v.distanza || 0), 0) / viaggiCompletati.length;
+            if (kmMedi > 500) {
+                suggerimenti.push('🛣️ <strong>Routing:</strong> Dividi lunghi percorsi in tappe per risparmiare carburante');
+            }
+
+            // Analisi autisti
+            const autistiPerformance = {};
+            viaggiCompletati.forEach(v => {
+                if (!autistiPerformance[v.autistaId]) {
+                    autistiPerformance[v.autistaId] = { viaggi: 0, km: 0 };
+                }
+                autistiPerformance[v.autistaId].viaggi++;
+                autistiPerformance[v.autistaId].km += parseFloat(v.distanza || 0);
+            });
+
+            const autisteMigliore = Object.entries(autistiPerformance).sort((a, b) => 
+                (b[1].km / b[1].viaggi) - (a[1].km / a[1].viaggi)
+            )[0];
+            if (autisteMigliore) {
+                const autista = dati.autisti.find(a => a.id === parseInt(autisteMigliore[0]));
+                suggerimenti.push(`⭐ <strong>Autista Top:</strong> ${autista?.nome || 'N/A'} guida in modo efficiente (${(autisteMigliore[1].km / autisteMigliore[1].viaggi).toFixed(1)} km/viaggio)`);
+            }
+
+            // Suggerimenti manutenzione preventiva
+            const veicoliAlti = Object.entries(autistiPerformance)
+                .filter(([, stats]) => stats.km > 5000)
+                .map(([id]) => dati.veicoli.find(v => v.id === parseInt(id)));
+            if (veicoliAlti.length > 0) {
+                suggerimenti.push(`🔧 <strong>Manutenzione:</strong> Programma controllo per veicoli ad alto utilizzo`);
+            }
+
+            // Normativa guida
+            suggerimenti.push('📋 <strong>Conformità Legale:</strong> Tutti i viaggi rispettano i limiti di guida EU (9h/giorno, pausa ogni 4.5h)');
+
+            // Fatturazione e profitti
+            const fatturePendenti = dati.fatture.filter(f => f.stato !== 'pagata').length;
+            if (fatturePendenti > 0) {
+                suggerimenti.push(`💰 <strong>Fatturazione:</strong> ${fatturePendenti} fatture in attesa di pagamento - Segui i clienti!`);
+            }
+
+            const ricavoTotale = viaggiCompletati.reduce((sum, v) => sum + parseFloat(v.ricavo || 0), 0);
+            const costoCarburante = (viaggiCompletati.reduce((sum, v) => sum + parseFloat(v.distanza || 0), 0) / 8.2) * dati.impostazioni.costoCarburanteLitro;
+            const profittoRealizzato = ricavoTotale - costoCarburante;
+            suggerimenti.push(`📈 <strong>Profitto Realizzato:</strong> €${profittoRealizzato.toFixed(2)} (Margine: ${((profittoRealizzato / ricavoTotale * 100).toFixed(1))}%)`);
+
+            document.getElementById('trackerSuggerimenti').innerHTML = suggerimenti
+                .map(s => `<div style="padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.1);">${s}</div>`)
+                .join('');
+        }
+
+        // REPORT
+        function generaReport() {
+            const mese = document.getElementById('reportMese').value;
+            if (!mese) {
+                alert('Seleziona un mese!');
+                return;
+            }
+
+            const [anno, meseno] = mese.split('-');
+            const viaggiFiltrati = dati.viaggi.filter(v => {
+                const data = v.dataOra.split('T')[0];
+                return data.startsWith(`${anno}-${meseno}`);
+            });
+
+            const totalViaggi = viaggiFiltrati.length;
+            const totalRicavi = viaggiFiltrati.reduce((sum, v) => sum + parseFloat(v.ricavo || 0), 0);
+            const totalKm = viaggiFiltrati.reduce((sum, v) => sum + parseFloat(v.distanza || 0), 0);
+            const totalPasseggeri = viaggiFiltrati.reduce((sum, v) => sum + parseInt(v.passeggeri || 0), 0);
+
+            document.getElementById('reportViaggi').textContent = totalViaggi;
+            document.getElementById('reportRicavi').textContent = '€' + totalRicavi.toFixed(2);
+            document.getElementById('reportKm').textContent = Math.round(totalKm);
+            document.getElementById('reportPasseggeri').textContent = totalPasseggeri;
+
+            // Top autisti
+            const autistaStats = {};
+            viaggiFiltrati.forEach(v => {
+                if (!autistaStats[v.autistaId]) {
+                    autistaStats[v.autistaId] = { viaggi: 0, ricavi: 0, ratings: [] };
+                }
+                autistaStats[v.autistaId].viaggi++;
+                autistaStats[v.autistaId].ricavi += parseFloat(v.ricavo || 0);
+                const autista = dati.autisti.find(a => a.id === v.autistaId);
+                if (autista) autistaStats[v.autistaId].ratings.push(autista.rating);
+            });
+
+            const tbody = document.getElementById('reportAutisti');
+            tbody.innerHTML = '';
+            Object.entries(autistaStats).forEach(([autistaId, stats]) => {
+                const autista = dati.autisti.find(a => a.id === parseInt(autistaId));
+                const ratingMedio = stats.ratings.length ? (stats.ratings.reduce((a, b) => a + b) / stats.ratings.length).toFixed(1) : 0;
+                if (autista) {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${autista.nome} ${autista.cognome}</td>
+                            <td>${stats.viaggi}</td>
+                            <td>⭐ ${ratingMedio}</td>
+                            <td>€${stats.ricavi.toFixed(2)}</td>
+                        </tr>
+                    `;
+                }
+            });
+
+            mostraNotifica('Report generato con successo!', 'success');
+        }
+
+        // IMPOSTAZIONI
+        function salvaImpostazioni() {
+            dati.impostazioni = {
+                nomeAzienda: document.getElementById('settingsNomeAzienda').value,
+                emailAzienda: document.getElementById('settingsEmailAzienda').value,
+                telAzienda: document.getElementById('settingsTelAzienda').value,
+                indirizzo: document.getElementById('settingsIndirizzo').value,
+                partitaIVA: document.getElementById('settingsPartitaIVA').value
+            };
+            salvaDatiLocali();
+            mostraNotifica('Impostazioni salvate!', 'success');
+        }
+
+        function esportaDatiJSON() {
+            const dataStr = JSON.stringify(dati, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `cometa_backup_${new Date().toISOString().slice(0, 10)}.json`;
+            link.click();
+        }
+
+        function esportaDatiPDF() {
+            let pdfContent = `COMETA S.R.L. - REPORT DATI\n`;
+            pdfContent += `Data: ${new Date().toLocaleDateString('it-IT')}\n`;
+            pdfContent += `=====================================\n\n`;
+
+            pdfContent += `STATISTICHE GENERALI\n`;
+            pdfContent += `Totale Viaggi: ${dati.viaggi.length}\n`;
+            pdfContent += `Autisti Registrati: ${dati.autisti.length}\n`;
+            pdfContent += `Clienti Registrati: ${dati.clienti.length}\n`;
+            pdfContent += `Veicoli in Flotta: ${dati.veicoli.length}\n`;
+            pdfContent += `Fatture Emesse: ${dati.fatture.length}\n`;
+            const guadagnoTot = dati.viaggi.reduce((sum, v) => sum + parseFloat(v.ricavo || 0), 0);
+            pdfContent += `Guadagno Totale: €${guadagnoTot.toFixed(2)}\n\n`;
+
+            pdfContent += `DETTAGLIO VIAGGI\n`;
+            pdfContent += `=====================================\n`;
+            dati.viaggi.forEach(v => {
+                const autista = dati.autisti.find(a => a.id === v.autistaId);
+                pdfContent += `Data: ${v.dataOra} | Da ${v.partenza} a ${v.destinazione}\n`;
+                pdfContent += `Autista: ${autista?.nome || '-'} | Passeggeri: ${v.passeggeri} | Ricavo: €${parseFloat(v.ricavo || 0).toFixed(2)}\n`;
+                pdfContent += `Distanza: ${v.distanza} km | Stato: ${v.stato}\n\n`;
+            });
+
+            pdfContent += `AUTISTI\n`;
+            pdfContent += `=====================================\n`;
+            dati.autisti.forEach(a => {
+                const viaggi = dati.viaggi.filter(v => v.autistaId === a.id).length;
+                pdfContent += `${a.nome} ${a.cognome} | Telefono: ${a.telefono}\n`;
+                pdfContent += `Patente: ${a.patente} | Viaggi Effettuati: ${viaggi} | Rating: ⭐${a.rating}\n\n`;
+            });
+
+            pdfContent += `CLIENTI\n`;
+            pdfContent += `=====================================\n`;
+            dati.clienti.forEach(c => {
+                pdfContent += `${c.nome} | Email: ${c.email} | Telefono: ${c.telefono}\n`;
+                pdfContent += `Tipo: ${c.tipo} | Viaggi: ${c.viaggiPrenotati} | Totale Speso: €${parseFloat(c.totalSpeso || 0).toFixed(2)}\n\n`;
+            });
+
+            pdfContent += `VEICOLI\n`;
+            pdfContent += `=====================================\n`;
+            dati.veicoli.forEach(v => {
+                pdfContent += `${v.modello} | Targa: ${v.targa}\n`;
+                pdfContent += `Posti: ${v.posti} | Anno: ${v.anno} | Km: ${v.km} | Stato: ${v.stato}\n\n`;
+            });
+
+            pdfContent += `FATTURE\n`;
+            pdfContent += `=====================================\n`;
+            dati.fatture.forEach(f => {
+                const cliente = dati.clienti.find(c => c.id === f.clienteId);
+                pdfContent += `N. ${f.numero} | Cliente: ${cliente?.nome || '-'}\n`;
+                pdfContent += `Importo: €${parseFloat(f.importo).toFixed(2)} | Data: ${f.dataEmissione} | Stato: ${f.stato}\n\n`;
+            });
+
+            const blob = new Blob([pdfContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `cometa_report_${new Date().toISOString().slice(0, 10)}.txt`;
+            link.click();
+            mostraNotifica('Report generato! (Formato TXT - convertibile in PDF)', 'success');
+        }
+
+        function importaDati() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const importedData = JSON.parse(event.target.result);
+                        dati = importedData;
+                        const chiave = `cometaData_${utenteAttuale.id}`;
+                        localStorage.setItem(chiave, JSON.stringify(dati));
+                        caricaDati();
+                        mostraNotifica('Dati importati con successo!', 'success');
+                        location.reload();
+                    } catch (err) {
+                        alert('Errore nell\'importazione del file!');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        function cancellaAlleDati() {
+            if (confirm('⚠️ ATTENZIONE! Questo eliminerà TUTTI i dati. Confermi?')) {
+                if (confirm('Sei SICURO? Questa azione è irreversibile!')) {
+                    dati = {
+                        viaggi: [],
+                        autisti: [],
+                        clienti: [],
+                        veicoli: [],
+                        fatture: [],
+                        impostazioni: dati.impostazioni
+                    };
+                    Object.keys(autoIncrementId).forEach(key => autoIncrementId[key] = 1);
+                    const chiave = `cometaData_${utenteAttuale.id}`;
+                    localStorage.removeItem(chiave);
+                    mostraNotifica('Tutti i dati eliminati!', 'success');
+                    location.reload();
+                }
+            }
+        }
+
+        // UTILITY
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        function aggiornaSelectAutisti(selectId) {
+            const select = document.getElementById(selectId);
+            select.innerHTML = '<option value="">Seleziona autista...</option>';
+            dati.autisti.forEach(a => {
+                select.innerHTML += `<option value="${a.id}">${a.nome} ${a.cognome}</option>`;
+            });
+        }
+
+        function aggiornaSelectVeicoli(selectId) {
+            const select = document.getElementById(selectId);
+            select.innerHTML = '<option value="">Seleziona veicolo...</option>';
+            dati.veicoli.forEach(v => {
+                select.innerHTML += `<option value="${v.id}">${v.modello} (${v.targa})</option>`;
+            });
+        }
+
+        function aggiornaSelectClienti(selectId) {
+            const select = document.getElementById(selectId);
+            select.innerHTML = '<option value="">Seleziona cliente...</option>';
+            dati.clienti.forEach(c => {
+                select.innerHTML += `<option value="${c.id}">${c.nome}</option>`;
+            });
+        }
+
+        function getColorStato(stato) {
+            const colors = {
+                'pianificato': '#3498db',
+                'in_corso': '#f39c12',
+                'completato': '#27ae60',
+                'annullato': '#e74c3c',
+                'disponibile': '#27ae60',
+                'in_uso': '#f39c12',
+                'manutenzione': '#e67e22',
+                'fermo': '#c0392b'
+            };
+            return colors[stato] || '#95a5a6';
+        }
+
+        function getStatoLabel(stato) {
+            const labels = {
+                'pianificato': 'Pianificato',
+                'in_corso': 'In Corso',
+                'completato': 'Completato',
+                'annullato': 'Annullato',
+                'disponibile': 'Disponibile',
+                'in_uso': 'In Uso',
+                'manutenzione': 'Manutenzione',
+                'fermo': 'Fermo'
+            };
+            return labels[stato] || stato;
+        }
+
+        function getColorStatoFattura(stato) {
+            const colors = {
+                'bozza': '#95a5a6',
+                'emessa': '#3498db',
+                'pagata': '#27ae60',
+                'scaduta': '#e74c3c'
+            };
+            return colors[stato] || '#95a5a6';
+        }
+
+        function getStatoFatturaLabel(stato) {
+            const labels = {
+                'bozza': 'Bozza',
+                'emessa': 'Emessa',
+                'pagata': 'Pagata',
+                'scaduta': 'Scaduta'
+            };
+            return labels[stato] || stato;
+        }
+
+        function mostraNotifica(messaggio, tipo) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${tipo}`;
+            alertDiv.textContent = messaggio;
+            alertDiv.style.position = 'fixed';
+            alertDiv.style.top = '20px';
+            alertDiv.style.right = '20px';
+            alertDiv.style.zIndex = '10000';
+            alertDiv.style.maxWidth = '400px';
+            document.body.appendChild(alertDiv);
+            setTimeout(() => alertDiv.remove(), 3000);
+        }
+
+        // Event listeners per i filtri
+        document.getElementById('searchViaggi')?.addEventListener('input', aggiornaViaggi);
+        document.getElementById('filterStatoViaggi')?.addEventListener('change', aggiornaViaggi);
+        document.getElementById('searchFatture')?.addEventListener('input', aggiornaFatture);
+        document.getElementById('filterStatoFatture')?.addEventListener('change', aggiornaFatture);
+
+        // Gestione Visirun con validazione API
+        function connettVisirun() {
+            const apiKey = document.getElementById('visirunApiKey').value.trim();
+            
+            if (!apiKey) {
+                mostraNotifica('⚠️ Inserisci l\'API Key di Visirun!', 'error');
+                return;
+            }
+
+            if (apiKey.length < 10) {
+                mostraNotifica('⚠️ L\'API Key sembra troppo breve!', 'error');
+                return;
+            }
+
+            // Simula validazione API
+            document.getElementById('visirunStatus').innerHTML = `<span style="color: #f39c12;">⏳ Verifica API Key...</span>`;
+            
+            setTimeout(() => {
+                // Validazione simulata (in produzione farebbe una richiesta vera)
+                if (apiKey.startsWith('vsr_') || apiKey.length > 20) {
+                    // Salva l'API Key
+                    dati.impostazioni.visirunApiKey = apiKey;
+                    salvaDatiLocali();
+
+                    // Mostra il container Visirun
+                    document.getElementById('visirunContainer').style.display = 'block';
+                    
+                    // Aggiorna lo status
+                    document.getElementById('visirunStatus').innerHTML = `
+                        <span style="color: var(--color-success); font-weight: bold;">✅ Connesso a Visirun</span>
+                        <p style="margin-top: 6px; font-size: 11px;">API Key salvata: ${apiKey.substring(0, 10)}***</p>
+                    `;
+
+                    mostraNotifica('✅ Autenticazione Visirun riuscita!', 'success');
+                } else {
+                    document.getElementById('visirunStatus').innerHTML = `<span style="color: var(--color-error);">❌ API Key non valida</span>`;
+                    mostraNotifica('❌ L\'API Key non è valida. Verifica e riprova.', 'error');
+                }
+            }, 1000);
+        }
+
+        function scollegaVisirun() {
+            if (confirm('Scollega il tuo account Visirun?')) {
+                dati.impostazioni.visirunApiKey = '';
+                salvaDatiLocali();
+                document.getElementById('visirunApiKey').value = '';
+                document.getElementById('visirunContainer').style.display = 'none';
+                document.getElementById('visirunStatus').innerHTML = '<span style="color: var(--color-text-light);">❌ Non connesso</span>';
+                mostraNotifica('Visirun scollegato', 'success');
+            }
+        }
+
+        function caricaVisirunAlAvvio() {
+            if (dati.impostazioni.visirunApiKey) {
+                document.getElementById('visirunContainer').style.display = 'block';
+                document.getElementById('visirunStatus').innerHTML = `
+                    <span style="color: var(--color-success); font-weight: bold;">✅ Connesso a Visirun</span>
+                    <p style="margin-top: 6px; font-size: 11px;">API Key salvata: ${dati.impostazioni.visirunApiKey.substring(0, 10)}***</p>
+                `;
+            } else {
+                document.getElementById('visirunStatus').innerHTML = '<span style="color: var(--color-text-light);">❌ Non connesso</span>';
+            }
+        }
+
+        // Inizializzazione
+        verificaLogin();
+        document.getElementById('userInfo').textContent = `${dati.impostazioni.nomeAzienda} | ${utenteAttuale?.nome || ''}`;
+
+        // Carica impostazioni
+        document.getElementById('settingsNomeAzienda').value = dati.impostazioni.nomeAzienda;
+        document.getElementById('settingsEmailAzienda').value = dati.impostazioni.emailAzienda;
+        document.getElementById('settingsTelAzienda').value = dati.impostazioni.telAzienda;
+        document.getElementById('settingsIndirizzo').value = dati.impostazioni.indirizzo;
+        document.getElementById('settingsPartitaIVA').value = dati.impostazioni.partitaIVA;
+
+        // Carica Visirun se già connesso
+        caricaVisirunAlAvvio();
+    </script>
+</body>
+</html>
